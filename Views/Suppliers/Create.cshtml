@@ -1,0 +1,51 @@
+@model SupplierFormViewModel
+@{ ViewData["Title"] = "Add Supplier"; }
+<div class="page-header"><div><h3>Add Supplier</h3></div></div>
+<div class="table-card p-4" style="max-width:700px;">
+    <form asp-action="Create" method="post" class="row g-3">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold">Name</label>
+            <input asp-for="SupplierName" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold">Contact Person</label>
+            <input asp-for="ContactPerson" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold">Email</label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold">Phone</label>
+            <input asp-for="Phone" class="form-control" />
+        </div>
+        <div class="col-12">
+            <label class="form-label small fw-semibold">Address</label>
+            <input asp-for="Address" class="form-control" />
+        </div>
+        <div class="col-12">
+            <label class="form-label small fw-semibold"><i class="bi bi-box-seam me-1"></i>Products Supplied</label>
+            <div class="border rounded-3 p-2" style="max-height:220px; overflow-y:auto;">
+                @foreach (var p in (IEnumerable<Product>)ViewBag.Products)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="SelectedProductIds" value="@p.ProductId" id="prod-@p.ProductId"
+                               checked="@(Model.SelectedProductIds.Contains(p.ProductId))" />
+                        <label class="form-check-label small" for="prod-@p.ProductId">
+                            @p.ProductName <span class="text-secondary">(@p.SKU)</span>
+                        </label>
+                    </div>
+                }
+                @if (!((IEnumerable<Product>)ViewBag.Products).Any())
+                {
+                    <p class="text-secondary small mb-0">No products yet — you can link products later by editing this supplier.</p>
+                }
+            </div>
+        </div>
+        <div class="col-12 pt-2">
+            <button class="btn btn-primary text-white" type="submit">Create</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

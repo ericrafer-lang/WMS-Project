@@ -1,0 +1,44 @@
+@model SalesOrderCreateViewModel
+@{
+    ViewData["Title"] = "New Sales Order";
+    Model.Items ??= new List<SOCreateLineViewModel>();
+    for (int i = Model.Items.Count; i < 5; i++) Model.Items.Add(new SOCreateLineViewModel());
+}
+<div class="page-header"><div><h3>New Sales Order</h3></div></div>
+<div class="table-card p-4" style="max-width:900px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="mb-3" style="max-width:400px;">
+            <label class="form-label small fw-semibold">Customer</label>
+            <select asp-for="CustomerId" class="form-select">
+                @foreach (var c in (IEnumerable<Customer>)ViewBag.Customers)
+                {
+                    <option value="@c.CustomerId">@c.CustomerName</option>
+                }
+            </select>
+        </div>
+        <h6 class="fw-semibold mb-2">Line Items</h6>
+        <table class="table">
+            <thead><tr><th>Product</th><th>Quantity Ordered</th></tr></thead>
+            <tbody>
+            @for (int i = 0; i < Model.Items.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <select asp-for="Items[i].ProductId" class="form-select">
+                            <option value="0">-- select --</option>
+                            @foreach (var p in (IEnumerable<Product>)ViewBag.Products)
+                            {
+                                <option value="@p.ProductId">@p.SKU - @p.ProductName</option>
+                            }
+                        </select>
+                    </td>
+                    <td><input asp-for="Items[i].QuantityOrdered" type="number" class="form-control" /></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <button class="btn btn-primary text-white" type="submit">Create Sales Order</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>

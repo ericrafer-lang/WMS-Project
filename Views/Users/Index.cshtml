@@ -1,0 +1,42 @@
+@model List<User>
+@{ ViewData["Title"] = "User Management"; }
+<div class="page-header">
+    <div>
+        <h3>User Management</h3>
+        <div class="page-subtitle">@Model.Count account(s)</div>
+    </div>
+    <a class="btn btn-primary text-white" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New User</a>
+</div>
+<div class="table-card">
+    <table class="table mb-0">
+        <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Active</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@u.Username</td>
+                <td>@u.FullName</td>
+                <td>@u.Role?.RoleName</td>
+                <td>
+                    @if (u.IsActive)
+                    {
+                        <span class="badge-status tone-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge-status tone-neutral">Inactive</span>
+                    }
+                </td>
+                <td>
+                    <form asp-action="ToggleActive" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@u.UserId" />
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">
+                            @(u.IsActive ? "Deactivate" : "Activate")
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

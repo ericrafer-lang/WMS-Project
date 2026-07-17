@@ -1,0 +1,47 @@
+@model PickingTask
+@{
+    ViewData["Title"] = "Pick Task";
+    Func<string, string> tone = s => s switch
+    {
+        "Completed" => "tone-success",
+        "InProgress" => "tone-warning",
+        _ => "tone-neutral"
+    };
+}
+<div class="page-header">
+    <div>
+        <h3>Order SO-@Model.OrderId.ToString("D4")</h3>
+        <div class="page-subtitle">@Model.Order?.Customer?.CustomerName</div>
+    </div>
+    <span class="badge-status @tone(Model.Status)">@Model.Status</span>
+</div>
+
+<div class="table-card mb-3">
+    <table class="table mb-0">
+        <thead><tr><th>SKU</th><th>Product</th><th>Qty Ordered</th><th>Qty Picked</th><th>Update</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Order!.Items)
+        {
+            <tr>
+                <td class="fw-semibold">@item.Product?.SKU</td>
+                <td>@item.Product?.ProductName</td>
+                <td>@item.QuantityOrdered</td>
+                <td>@item.QuantityPicked</td>
+                <td>
+                    <form asp-action="MarkPicked" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="pickTaskId" value="@Model.PickTaskId" />
+                        <input type="hidden" name="orderItemId" value="@item.OrderItemId" />
+                        <input type="number" name="quantityPicked" class="form-control form-control-sm" style="width:90px;"
+                               value="@item.QuantityPicked" min="0" max="@item.QuantityOrdered" />
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<form asp-action="CompletePacking" method="post">
+    <input type="hidden" name="pickTaskId" value="@Model.PickTaskId" />
+    <button class="btn btn-primary text-white"><i class="bi bi-box-seam me-1"></i>Mark as Packed</button>
+</form>

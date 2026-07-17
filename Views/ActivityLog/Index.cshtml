@@ -1,0 +1,47 @@
+@model List<InventoryTransaction>
+@{
+    ViewData["Title"] = "Activity Log";
+    Func<string, string> tone = s => s switch
+    {
+        "IN" => "tone-success",
+        "OUT" => "tone-danger",
+        "ADJUST" => "tone-warning",
+        _ => "tone-neutral"
+    };
+    Func<string, string> icon = s => s switch
+    {
+        "IN" => "bi-box-arrow-in-down",
+        "OUT" => "bi-box-arrow-up",
+        "ADJUST" => "bi-sliders",
+        _ => "bi-arrow-left-right"
+    };
+}
+<div class="page-header">
+    <div>
+        <h3>Activity Log</h3>
+        <div class="page-subtitle">Most recent @Model.Count stock movement(s)</div>
+    </div>
+</div>
+<div class="table-card">
+    <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Type</th><th>Product</th><th>Location</th><th>Qty</th><th>Reference</th><th>By</th></tr></thead>
+        <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                <td class="text-nowrap">@t.TransactionDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td><span class="badge-status @tone(t.TransactionType)"><i class="bi @icon(t.TransactionType) me-1"></i>@t.TransactionType</span></td>
+                <td class="fw-semibold">@t.Product?.ProductName <span class="text-secondary">(@t.Product?.SKU)</span></td>
+                <td>@t.Location?.Warehouse?.WarehouseName - @t.Location?.Aisle/@t.Location?.Rack/@t.Location?.Bin</td>
+                <td>@(t.Quantity > 0 ? "+" : "")@t.Quantity</td>
+                <td>@t.ReferenceType @(t.ReferenceId.HasValue ? "#" + t.ReferenceId : "")</td>
+                <td>@t.PerformedByUser?.FullName</td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="7"><div class="empty-state"><i class="bi bi-activity fs-3 d-block mb-2"></i>No activity yet.</div></td></tr>
+        }
+        </tbody>
+    </table>
+</div>

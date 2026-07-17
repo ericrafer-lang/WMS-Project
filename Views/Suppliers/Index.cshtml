@@ -1,0 +1,79 @@
+@model List<Supplier>
+@{ ViewData["Title"] = "Suppliers"; }
+<div class="page-header">
+    <div>
+        <h3>Suppliers</h3>
+        <div class="page-subtitle">@Model.Count supplier(s)</div>
+    </div>
+    @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+    {
+        <a class="btn btn-primary text-white" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add Supplier</a>
+    }
+</div>
+<form method="get" class="d-flex gap-2 mb-3">
+    <input type="text" name="search" class="form-control" style="max-width:280px;" placeholder="Search supplier name" />
+    <select name="activeOnly" class="form-select" style="max-width:180px;" onchange="this.form.submit()">
+        <option value="">All Status</option>
+        <option value="true">Active only</option>
+        <option value="false">Inactive only</option>
+    </select>
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel me-1"></i>Filter</button>
+</form>
+<div class="table-card">
+    <table class="table mb-0">
+        <thead><tr><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Products Supplied</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@s.SupplierName</td>
+                <td>@s.ContactPerson</td>
+                <td>@s.Email</td>
+                <td>@s.Phone</td>
+                <td>
+                    @if (s.Products.Any())
+                    {
+                        foreach (var p in s.Products.Take(3))
+                        {
+                            <span class="badge-status tone-info me-1">@p.ProductName</span>
+                        }
+                        if (s.Products.Count > 3)
+                        {
+                            <span class="text-secondary small">+@(s.Products.Count - 3) more</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-secondary small">—</span>
+                    }
+                </td>
+                <td>
+                    @if (s.IsActive)
+                    {
+                        <span class="badge-status tone-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge-status tone-neutral">Inactive</span>
+                    }
+                </td>
+                <td class="text-nowrap">
+                    @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@s.SupplierId"><i class="bi bi-pencil"></i></a>
+                        <form asp-action="ToggleActive" asp-route-id="@s.SupplierId" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                @(s.IsActive ? "Deactivate" : "Activate")
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="7"><div class="empty-state"><i class="bi bi-truck fs-3 d-block mb-2"></i>No suppliers yet.</div></td></tr>
+        }
+        </tbody>
+    </table>
+</div>

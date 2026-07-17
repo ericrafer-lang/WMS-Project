@@ -1,0 +1,35 @@
+@model List<SalesOrder>
+@{ ViewData["Title"] = "Shipping"; }
+<div class="page-header">
+    <div>
+        <h3>Orders Ready to Ship</h3>
+        <div class="page-subtitle">@Model.Count order(s) packed and waiting</div>
+    </div>
+</div>
+<div class="table-card">
+    <table class="table mb-0">
+        <thead><tr><th>Order #</th><th>Customer</th><th>Status</th><th>Ship</th></tr></thead>
+        <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td class="fw-semibold">SO-@o.OrderId.ToString("D4")</td>
+                <td>@o.Customer?.CustomerName</td>
+                <td><span class="badge-status tone-warning">@o.Status</span></td>
+                <td>
+                    <form asp-action="Ship" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="orderId" value="@o.OrderId" />
+                        <input type="text" name="carrierName" class="form-control form-control-sm" placeholder="Carrier" required />
+                        <input type="text" name="trackingNumber" class="form-control form-control-sm" placeholder="Tracking #" required />
+                        <button class="btn btn-sm btn-primary text-white"><i class="bi bi-send-check"></i> Ship</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="4"><div class="empty-state"><i class="bi bi-truck fs-3 d-block mb-2"></i>No orders ready to ship.</div></td></tr>
+        }
+        </tbody>
+    </table>
+</div>

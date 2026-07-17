@@ -1,0 +1,77 @@
+@model PurchaseOrder
+@{
+    ViewData["Title"] = "Purchase Order Details";
+    Func<string, string> tone = s => s switch
+    {
+        "Received" => "tone-success",
+        "PartiallyReceived" => "tone-warning",
+        "Approved" => "tone-info",
+        _ => "tone-neutral"
+    };
+}
+<div class="page-header">
+    <div>
+        <h3>Purchase Order PO-@Model.POId.ToString("D4")</h3>
+        <div class="page-subtitle">
+            @Model.Supplier?.SupplierName &nbsp;·&nbsp;
+            Ordered @Model.OrderDate.ToString("yyyy-MM-dd") &nbsp;·&nbsp;
+            Expected @(Model.ExpectedDate?.ToString("yyyy-MM-dd") ?? "-")
+        </div>
+    </div>
+    <span class="badge-status @tone(Model.Status)">@Model.Status</span>
+</div>
+
+@if (Model.Status != "Received" && Model.Status != "Closed")
+{
+    <form asp-action="Receive" method="post">
+        <input type="hidden" name="POId" value="@Model.POId" />
+        <div class="mb-3" style="max-width:420px;">
+            <label class="form-label small fw-semibold">Receiving Location (Bin)</label>
+            <select name="LocationId" class="form-select">
+                @foreach (var l in (IEnumerable<Location>)ViewBag.Locations)
+                {
+                    <option value="@l.LocationId">@l.Warehouse?.WarehouseName - @l.Aisle/@l.Rack/@l.Bin</option>
+                }
+            </select>
+        </div>
+        <div class="table-card mb-3">
+            <table class="table mb-0">
+                <thead><tr><th>SKU</th><th>Product</th><th>Qty Ordered</th><th>Qty Received</th><th>Receive Now</th></tr></thead>
+                <tbody>
+                @{ var items = Model.Items.ToList(); }
+                @for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    var remaining = item.QuantityOrdered - item.QuantityReceived;
+                    <tr>
+                        <td class="fw-semibold">@item.Product?.SKU</td>
+                        <td>@item.Product?.ProductName</td>
+                        <td>@item.QuantityOrdered</td>
+                        <td>@item.QuantityReceived</td>
+                        <td>
+                            <input type="hidden" name="Lines[@i].POItemId" value="@item.POItemId" />
+                            <input type="number" name="Lines[@i].QuantityToReceiveNow"
+                                   class="form-control form-control-sm" style="max-width:110px;" min="0" max="@remaining" value="0" />
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <button class="btn btn-primary text-white"><i class="bi bi-box-arrow-in-down me-1"></i>Confirm Receiving</button>
+    </form>
+}
+else
+{
+    <div class="table-card">
+        <table class="table mb-0">
+            <thead><tr><th>SKU</th><th>Product</th><th>Qty Ordered</th><th>Qty Received</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr><td class="fw-semibold">@item.Product?.SKU</td><td>@item.Product?.ProductName</td><td>@item.QuantityOrdered</td><td>@item.QuantityReceived</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
