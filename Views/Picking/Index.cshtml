@@ -1,0 +1,37 @@
+@model List<PickingTask>
+@{
+    ViewData["Title"] = "Picking / Packing";
+    Func<string, string> tone = s => s switch
+    {
+        "Completed" => "tone-success",
+        "InProgress" => "tone-warning",
+        _ => "tone-neutral"
+    };
+}
+<div class="page-header">
+    <div>
+        <h3>Picking / Packing Tasks</h3>
+        <div class="page-subtitle">@Model.Count open task(s)</div>
+    </div>
+</div>
+<div class="table-card">
+    <table class="table mb-0">
+        <thead><tr><th>Order #</th><th>Customer</th><th>Assigned To</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                <td class="fw-semibold">SO-@t.OrderId.ToString("D4")</td>
+                <td>@t.Order?.Customer?.CustomerName</td>
+                <td>@t.AssignedToUser?.FullName</td>
+                <td><span class="badge-status @tone(t.Status)">@t.Status</span></td>
+                <td><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@t.PickTaskId">Open</a></td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="5"><div class="empty-state"><i class="bi bi-check2-circle fs-3 d-block mb-2"></i>No open picking tasks.</div></td></tr>
+        }
+        </tbody>
+    </table>
+</div>

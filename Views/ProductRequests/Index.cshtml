@@ -1,0 +1,62 @@
+@model List<ProductRequest>
+@{
+    ViewData["Title"] = "Product Requests";
+    bool canReview = User.IsInRole("Admin") || User.IsInRole("Supervisor");
+    Func<string, string> tone = s => s switch
+    {
+        "Approved" => "tone-success",
+        "Rejected" => "tone-danger",
+        _ => "tone-warning"
+    };
+}
+<div class="page-header">
+    <div>
+        <h3>Product Requests</h3>
+        <div class="page-subtitle">@(canReview ? "All requests" : "Monitor request status")</div>
+    </div>
+    @if (canReview)
+    {
+        <a class="btn btn-primary text-white" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New Request</a>
+    }
+</div>
+<div class="table-card">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Product</th><th>Qty</th><th>Reason</th><th>Requested By</th><th>Date</th><th>Status</th>
+                @if (canReview) { <th></th> }
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@(r.Product?.ProductName ?? r.RequestedProductName + " (new)")</td>
+                <td>@r.QuantityRequested</td>
+                <td>@(r.Reason ?? "—")</td>
+                <td>@r.RequestedByUser?.FullName</td>
+                <td>@r.RequestDate.ToString("yyyy-MM-dd")</td>
+                <td><span class="badge-status @tone(r.Status)">@r.Status</span></td>
+                @if (canReview)
+                {
+                    <td class="text-nowrap">
+                        @if (r.Status == "Pending")
+                        {
+                            <form asp-action="Approve" asp-route-id="@r.RequestId" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-check-lg"></i> Approve</button>
+                            </form>
+                            <form asp-action="Reject" asp-route-id="@r.RequestId" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-x-lg"></i> Reject</button>
+                            </form>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="7"><div class="empty-state"><i class="bi bi-clipboard-check fs-3 d-block mb-2"></i>No requests yet.</div></td></tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "WMS": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:64307;http://localhost:64308"
+    }
+  }
+}

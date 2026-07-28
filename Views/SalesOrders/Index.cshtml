@@ -1,0 +1,38 @@
+@model List<SalesOrder>
+@{
+    ViewData["Title"] = "Sales Orders";
+    Func<string, string> tone = s => s switch
+    {
+        "Shipped" or "Delivered" => "tone-success",
+        "Picking" or "Picked" or "Packed" => "tone-warning",
+        "Cancelled" => "tone-danger",
+        _ => "tone-neutral"
+    };
+}
+<div class="page-header">
+    <div>
+        <h3>Sales Orders</h3>
+        <div class="page-subtitle">@Model.Count order(s)</div>
+    </div>
+    <a class="btn btn-primary text-white" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New Sales Order</a>
+</div>
+<div class="table-card">
+    <table class="table mb-0">
+        <thead><tr><th>Order #</th><th>Customer</th><th>Order Date</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td class="fw-semibold">SO-@o.OrderId.ToString("D4")</td>
+                <td>@o.Customer?.CustomerName</td>
+                <td>@o.OrderDate.ToString("yyyy-MM-dd")</td>
+                <td><span class="badge-status @tone(o.Status)">@o.Status</span></td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="4"><div class="empty-state"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No sales orders yet.</div></td></tr>
+        }
+        </tbody>
+    </table>
+</div>

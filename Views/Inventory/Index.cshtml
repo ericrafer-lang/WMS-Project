@@ -1,0 +1,70 @@
+@model List<InventoryListItemViewModel>
+@{ ViewData["Title"] = "Inventory"; }
+<div class="page-header">
+    <div>
+        <h3>Inventory</h3>
+        <div class="page-subtitle">@Model.Count product(s) tracked</div>
+    </div>
+    @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+    {
+        <a class="btn btn-primary text-white" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add Stock Item</a>
+    }
+</div>
+
+<form method="get" class="d-flex gap-2 mb-3">
+    <input type="text" name="search" class="form-control" style="max-width:280px;" placeholder="Search SKU / Product name" />
+    <select name="categoryId" class="form-select" style="max-width:200px;">
+        <option value="">All Categories</option>
+        @foreach (var c in (IEnumerable<Category>)ViewBag.Categories)
+        {
+            <option value="@c.CategoryId">@c.CategoryName</option>
+        }
+    </select>
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel me-1"></i>Filter</button>
+</form>
+
+<div class="table-card">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>SKU</th><th>Product</th><th>Category</th><th>Location(s)</th>
+                <th>Qty On Hand</th><th>Reorder Lvl</th><th>Status</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr class="@(row.IsLowStock ? "row-alert" : "")">
+                <td class="fw-semibold">@row.SKU</td>
+                <td>@row.ProductName</td>
+                <td>@row.CategoryName</td>
+                <td>@row.LocationSummary</td>
+                <td>@row.QuantityOnHand</td>
+                <td>@row.ReorderLevel</td>
+                <td>
+                    @if (row.IsLowStock)
+                    {
+                        <span class="badge-status tone-danger">Low</span>
+                    }
+                    else
+                    {
+                        <span class="badge-status tone-success">OK</span>
+                    }
+                </td>
+                <td>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@row.ProductId">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="8"><div class="empty-state"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No products yet.</div></td></tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,44 @@
+@model List<PurchaseOrder>
+@{
+    ViewData["Title"] = "Receiving";
+    Func<string, string> tone = s => s switch
+    {
+        "Received" => "tone-success",
+        "PartiallyReceived" => "tone-warning",
+        "Approved" => "tone-info",
+        "Closed" => "tone-neutral",
+        _ => "tone-neutral"
+    };
+}
+<div class="page-header">
+    <div>
+        <h3>Purchase Orders (Receiving)</h3>
+        <div class="page-subtitle">@Model.Count order(s)</div>
+    </div>
+    @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+    {
+        <a class="btn btn-primary text-white" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New Purchase Order</a>
+    }
+</div>
+<div class="table-card">
+    <table class="table mb-0">
+        <thead><tr><th>PO #</th><th>Supplier</th><th>Order Date</th><th>Expected</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var po in Model)
+        {
+            <tr>
+                <td class="fw-semibold">PO-@po.POId.ToString("D4")</td>
+                <td>@po.Supplier?.SupplierName</td>
+                <td>@po.OrderDate.ToString("yyyy-MM-dd")</td>
+                <td>@(po.ExpectedDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                <td><span class="badge-status @tone(po.Status)">@po.Status</span></td>
+                <td><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@po.POId">Open</a></td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No purchase orders yet.</div></td></tr>
+        }
+        </tbody>
+    </table>
+</div>
